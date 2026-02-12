@@ -436,20 +436,34 @@ fn set_duration<'gc>(
 
 fn get_bytes_loaded<'gc>(
     activation: &mut Activation<'_, 'gc>,
-    _this: Object<'gc>,
+    this: Object<'gc>,
     _args: &[Value<'gc>],
 ) -> Result<Value<'gc>, Error<'gc>> {
-    avm1_stub!(activation, "Sound", "getBytesLoaded");
-    Ok(1.into())
+    if let NativeObject::Sound(sound) = this.native() {
+        if let Some(handle) = sound.sound() {
+            if let Some(size) = activation.context.audio.get_sound_size(handle) {
+                return Ok(size.into());
+            }
+        }
+        return Ok(Value::Undefined);
+    }
+    Ok(Value::Undefined)
 }
 
 fn get_bytes_total<'gc>(
     activation: &mut Activation<'_, 'gc>,
-    _this: Object<'gc>,
+    this: Object<'gc>,
     _args: &[Value<'gc>],
 ) -> Result<Value<'gc>, Error<'gc>> {
-    avm1_stub!(activation, "Sound", "getBytesTotal");
-    Ok(1.into())
+    if let NativeObject::Sound(sound) = this.native() {
+        if let Some(handle) = sound.sound() {
+            if let Some(size) = activation.context.audio.get_sound_size(handle) {
+                return Ok(size.into());
+            }
+        }
+        return Ok(Value::Undefined);
+    }
+    Ok(Value::Undefined)
 }
 
 fn get_pan<'gc>(
