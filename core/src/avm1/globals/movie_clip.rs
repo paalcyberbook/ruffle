@@ -549,17 +549,22 @@ fn begin_fill<'gc>(
     args: &[Value<'gc>],
 ) -> Result<Value<'gc>, Error<'gc>> {
     if let Some(rgb) = args.get(0) {
-        let rgb = rgb.coerce_to_u32(activation)?;
-        let alpha = if let Some(alpha) = args.get(1) {
-            alpha.coerce_to_f64(activation)?.clamp(0.0, 100.0)
+        // Flash Player treats beginFill(undefined) as "no fill".
+        if matches!(rgb, Value::Undefined) {
+            movie_clip.drawing_mut().set_fill_style(None);
         } else {
-            100.0
-        } as f32
-            / 100.0
-            * 255.0;
-        movie_clip
-            .drawing_mut()
-            .set_fill_style(Some(FillStyle::Color(Color::from_rgb(rgb, alpha as u8))));
+            let rgb = rgb.coerce_to_u32(activation)?;
+            let alpha = if let Some(alpha) = args.get(1) {
+                alpha.coerce_to_f64(activation)?.clamp(0.0, 100.0)
+            } else {
+                100.0
+            } as f32
+                / 100.0
+                * 255.0;
+            movie_clip
+                .drawing_mut()
+                .set_fill_style(Some(FillStyle::Color(Color::from_rgb(rgb, alpha as u8))));
+        }
     } else {
         movie_clip.drawing_mut().set_fill_style(None);
     }
